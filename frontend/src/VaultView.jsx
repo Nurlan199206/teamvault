@@ -169,13 +169,13 @@ export default function VaultView({ me }) {
         running = false;
       }
     };
-    const t = setInterval(sync, SYNC_INTERVAL_MS);
+    const timer = setInterval(sync, SYNC_INTERVAL_MS);
     const onVisible = () => { if (!document.hidden) sync(); };
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);
     return () => {
       stopped = true;
-      clearInterval(t);
+      clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onVisible);
     };

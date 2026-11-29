@@ -80,15 +80,15 @@ function Shell() {
   // Auto-lock after inactivity: keys are dropped from memory, the session stays.
   useEffect(() => {
     if (phase !== 'ready') return undefined;
-    let t;
+    let timer;
     const reset = () => {
-      clearTimeout(t);
-      t = setTimeout(() => { vault.lock(); setPhase('locked'); }, IDLE_LOCK_MS);
+      clearTimeout(timer);
+      timer = setTimeout(() => { vault.lock(); setPhase('locked'); }, IDLE_LOCK_MS);
     };
     const events = ['mousemove', 'keydown', 'click', 'scroll'];
     events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
     reset();
-    return () => { clearTimeout(t); events.forEach((e) => window.removeEventListener(e, reset)); };
+    return () => { clearTimeout(timer); events.forEach((e) => window.removeEventListener(e, reset)); };
   }, [phase]);
 
   const afterAuth = async (password, m) => {

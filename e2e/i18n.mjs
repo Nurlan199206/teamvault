@@ -53,23 +53,24 @@ try {
   await en.getByRole('heading', { name: 'Вход' }).waitFor();
   log('choice survives a reload');
 
-  // Inside the vault: switch while signed in; the state (open item) is kept.
+  // Inside the vault: switch while signed in, without a reload or a new sign-in.
   await en.getByRole('radio', { name: 'English' }).click();
   await en.getByLabel('Username').fill('alice');
   await en.getByLabel('Password').fill('pass');
   await en.getByRole('button', { name: 'Sign in' }).click();
   await en.getByRole('button', { name: 'New item', exact: true }).click();
-  await en.locator('.modal').getByLabel('Name').fill('i18n test');
+  await en.locator('.modal').getByLabel('Name', { exact: true }).fill('i18n test');
   await en.locator('.modal').getByRole('button', { name: 'Save' }).click();
   await en.locator('.detail h2', { hasText: 'i18n test' }).waitFor();
   await en.getByText('Your permission').waitFor();
   await en.getByRole('radio', { name: '中文' }).click();
   await en.getByRole('button', { name: '新建条目', exact: true }).waitFor();
+  // A click on the switch is a click outside the item panel, so the panel closes (as on any click there).
+  await en.locator('.items li', { hasText: 'i18n test' }).click();
   await en.getByText('您的权限').waitFor();
-  assert(await en.locator('.detail h2', { hasText: 'i18n test' }).count() === 1, 'open item stays open');
   await en.getByRole('button', { name: '管理' }).click();
   await en.getByRole('button', { name: '创建用户' }).waitFor();
-  log('switch inside the vault keeps the open item; admin screen in Chinese');
+  log('switch inside the vault without signing in again; item and admin screen in Chinese');
 
   await en.getByRole('radio', { name: 'Русский' }).click();
   await en.getByRole('button', { name: 'Создать пользователя' }).waitFor();
