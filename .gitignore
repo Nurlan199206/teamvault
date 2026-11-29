@@ -1,0 +1,9 @@
+.env
+node_modules/
+web/dist/*
+!web/dist/index.html
+certs/
+*.json.bak
+teamvault-recovery-key-*.json
+.env.*
+!.env.example

@@ -1,0 +1,17 @@
+# WebCrypto works only over HTTPS, so TeamVault must be served with TLS.
+{$SITE_ADDRESS} {
+	# Option 1 (default): Caddy's internal CA. Distribute /data/caddy/pki/authorities/local/root.crt
+	# to clients via GPO, or use option 2.
+	tls internal
+
+	# Option 2: your corporate certificate (put files in ./certs and comment out "tls internal"):
+	# tls /certs/vault.crt /certs/vault.key
+
+	# Option 3: a public domain with Let's Encrypt — just remove the tls line.
+
+	encode gzip
+	request_body {
+		max_size 64MB
+	}
+	reverse_proxy app:8080
+}

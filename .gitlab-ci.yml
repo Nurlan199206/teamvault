@@ -1,0 +1,19 @@
+stages:
+  - dockerize
+
+variables:
+  IMAGE: $CI_REGISTRY_IMAGE
+  TAG: $CI_PIPELINE_ID-$CI_COMMIT_SHORT_SHA
+
+dockerize:
+  stage: dockerize
+  image: docker:27
+  variables:
+    DOCKER_BUILDKIT: "1"
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - docker build -t "$IMAGE:$TAG" .
+    - docker push "$IMAGE:$TAG"
+  after_script:
+    - docker rmi "$IMAGE:$TAG" || true
