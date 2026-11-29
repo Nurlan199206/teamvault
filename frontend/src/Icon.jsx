@@ -3,7 +3,6 @@
 
 const P = {
   lock: <><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
-  shield: <><path d="M12 2.5 20 5.5v6c0 5-3.4 8.8-8 10.5-4.6-1.7-8-5.5-8-10.5v-6z" /><circle cx="12" cy="11" r="2" /><path d="M12 13v3" /></>,
   folder: <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" />,
   folderOpen: <><path d="M3 18V7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h6A2.5 2.5 0 0 1 19.5 10v1" /><path d="M3 18l2.3-5.8A2 2 0 0 1 7.2 11H21l-2.5 7.2a2.5 2.5 0 0 1-2.4 1.8H5a2 2 0 0 1-2-2z" /></>,
   folderPlus: <><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" /><path d="M12 11v6M9 14h6" /></>,
@@ -44,11 +43,16 @@ export default function Icon({ name, size = 16, className = '', title }) {
   );
 }
 
-/** App mark: white shield on the accent color. */
+/** App mark: the "TV" monogram on the accent color. */
+// Same paths as the favicon in index.html.
+export const LOGO_PATHS = ['M4.5 4.5H13.5V7H10.25V14H7.75V7H4.5Z', 'M10.5 9H13.1L15 15.3L16.9 9H19.5L16.3 19.5H13.7Z'];
+
 export function Logo({ size = 28 }) {
   return (
     <span className="logo-mark" style={{ width: size, height: size }}>
-      <Icon name="shield" size={Math.round(size * 0.62)} />
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        {LOGO_PATHS.map((d) => <path key={d} d={d} />)}
+      </svg>
     </span>
   );
 }
