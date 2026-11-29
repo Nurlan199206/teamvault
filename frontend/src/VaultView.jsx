@@ -216,6 +216,7 @@ export default function VaultView({ me }) {
       .sort((a, b) => (a.data?.name || '').localeCompare(b.data?.name || '', getLocale()));
   }, [items, query, filter]);
 
+  const searchRef = useRef(null);
   const selected = items?.find((i) => i.id === selectedId) || null;
   const { side: sideWidth, detail: detailWidth } = usePanelWidths(vaultRef, !!selected);
 
@@ -304,7 +305,17 @@ export default function VaultView({ me }) {
 
       <section className="list">
         <div className="list-head">
-          <input className="search" placeholder={t('Поиск по названию, логину, URL…')} value={query} onChange={(e) => setQuery(e.target.value)} />
+          <div className="search-box">
+            <input ref={searchRef} className="search" placeholder={t('Поиск по названию, логину, URL…')} value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.stopPropagation(); setQuery(''); } }} />
+            {query && (
+              <button type="button" className="icon-btn search-clear" title={t('Очистить поиск')} aria-label={t('Очистить поиск')}
+                onClick={() => { setQuery(''); searchRef.current?.focus(); }}>
+                <Icon name="x" />
+              </button>
+            )}
+          </div>
           {filter.kind === 'folder' && (
             <button className="btn" title={t('Выдать или забрать доступ ко всем записям папки «{folder}»', { folder: filter.folder })} onClick={() => setFolderSharing(filter.folder)}>
               <Icon name="share" /> {t('Поделиться папкой')}

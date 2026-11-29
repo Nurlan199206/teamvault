@@ -422,4 +422,5 @@ export default {
   'Резервная копия сделана другим ключом организации ({id}…)': 'The backup was made with a different organization key ({id}…)',
   'TeamVault работает только по HTTPS (или на localhost): браузер не даёт доступ к WebCrypto на незащищённых страницах.':
     'TeamVault works only over HTTPS (or on localhost): browsers do not allow WebCrypto on insecure pages.',
+  'Очистить поиск': 'Clear search',
 };
