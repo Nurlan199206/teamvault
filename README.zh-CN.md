@@ -2,6 +2,8 @@
 
 [English](README.md) | [Русский](README.ru.md) | **简体中文**
 
+![TeamVault：带文件夹的密码库](images/teamvault2.png)
+
 一款可自行部署的团队密码管理器，使用本地账户，并在浏览器端完成加密（零知识）。
 它是 Passbolt 的替代方案，无需 GPG 密钥和恢复套件：用户用普通的用户名和密码登录，
 服务器和数据库只能看到密文。在您自己的网络中执行一条 `docker compose up` 即可部署。
@@ -17,6 +19,20 @@
 - 🌍 **三种界面语言：** 俄语、英语和中文。可在顶栏或登录页切换，首次访问时自动匹配浏览器语言。
 - 🌗 **浅色与深色主题**、自动锁定、剪贴板自动清空、CSRF 防护、CSP、登录频率限制。
 - 🪶 **轻量技术栈：** 内嵌前端的单个 Go 可执行文件、PostgreSQL，以及负责 HTTPS 的 Caddy。
+
+## 截图
+
+**共享整个文件夹（深色主题）**
+
+![共享整个文件夹（深色主题）](images/teamvault1.png)
+
+**从 KeePass 导入**
+
+![从 KeePass 导入](images/teamvault3.png)
+
+**新建条目与密码生成器**
+
+![新建条目与密码生成器](images/teamvault4.png)
 
 **技术栈：** Go（标准库 `net/http`、`database/sql` + pgx、Argon2id）· React 19 + Vite · PostgreSQL 16 · WebCrypto · Docker Compose + Caddy（HTTPS）。
 

@@ -2,6 +2,8 @@
 
 **English** | [Русский](README.ru.md) | [简体中文](README.zh-CN.md)
 
+![TeamVault: the vault with folders](images/teamvault2.png)
+
 A self-hosted team password manager with local accounts and in-browser (zero-knowledge) encryption.
 It is an alternative to Passbolt without GPG keys or recovery kits: people sign in with an ordinary username and
 password, while the server and the database only ever see ciphertext. One `docker compose up` deploys it inside your network.
@@ -17,6 +19,20 @@ password, while the server and the database only ever see ciphertext. One `docke
 - 🌍 **Three interface languages:** Russian, English and Chinese. Switch them in the top bar or on the sign-in screen; the browser language is picked automatically.
 - 🌗 **Light and dark themes**, auto-lock, clipboard clearing, CSRF protection, CSP, sign-in rate limiting.
 - 🪶 **Lightweight stack:** a single Go binary with the frontend embedded, PostgreSQL, and Caddy for HTTPS.
+
+## Screenshots
+
+**Sharing a whole folder (dark theme)**
+
+![Sharing a whole folder (dark theme)](images/teamvault1.png)
+
+**Import from KeePass**
+
+![Import from KeePass](images/teamvault3.png)
+
+**New item with a password generator**
+
+![New item with a password generator](images/teamvault4.png)
 
 **Stack:** Go (stdlib `net/http`, `database/sql` + pgx, Argon2id) · React 19 + Vite · PostgreSQL 16 · WebCrypto · Docker Compose + Caddy (HTTPS).
 
