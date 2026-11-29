@@ -199,8 +199,10 @@ body.resizing { cursor: col-resize; user-select: none; }
 .suggest button:disabled { opacity: 0.5; cursor: default; }
 
 /* modal */
-.modal-backdrop { position: fixed; inset: 0; background: rgba(10, 15, 25, 0.45); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px; z-index: 10; overflow: auto; }
-.modal { background: var(--panel); border-radius: 12px; width: 100%; max-width: 520px; box-shadow: var(--shadow); }
+/* Dialogs sit in the middle of the screen; margin: auto (not align-items: center) so a dialog taller
+   than the window still starts at the top and scrolls instead of being cut off. */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(10, 15, 25, 0.45); display: flex; padding: 16px; z-index: 10; overflow: auto; }
+.modal { margin: auto; background: var(--panel); border-radius: 12px; width: 100%; max-width: 520px; box-shadow: var(--shadow); }
 .modal-wide { max-width: 680px; }
 .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); }
 .modal-body { padding: 16px 20px 20px; }
