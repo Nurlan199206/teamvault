@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import * as vault from './vault.js';
 import { PERM } from './vault.js';
 import { buildCSV, buildKdbx, buildKeePassXML } from './keepass';
-import { Field, Modal, PasswordInput, Spinner, downloadBlob, errText } from './ui';
+import { Field, Modal, PasswordInput, Spinner, downloadBlob, errText, useConfirm } from './ui';
 import { records, t } from './i18n';
 
 const FORMATS = {
@@ -14,6 +14,7 @@ const MIN_PASSWORD = 8;
 
 /** Exports the items the user can open. Everything is built in the browser from decrypted data. */
 export default function ExportDialog({ items, folder, onClose }) {
+  const confirm = useConfirm();
   const [format, setFormat] = useState('kdbx');
   const [scope, setScope] = useState(folder ? 'folder' : 'all');
   const [onlyMine, setOnlyMine] = useState(false);
@@ -33,7 +34,7 @@ export default function ExportDialog({ items, folder, onClose }) {
 
   const run = async (e) => {
     e.preventDefault();
-    if (plain && !window.confirm(t('Файл будет НЕ зашифрован: {n} с паролями сможет прочитать любой, у кого он окажется. Продолжить?', { n: records(list.length) }))) return;
+    if (plain && !(await confirm(t('Файл будет НЕ зашифрован: {n} с паролями сможет прочитать любой, у кого он окажется. Продолжить?', { n: records(list.length) }), { danger: true }))) return;
     setBusy(true);
     setError('');
     try {

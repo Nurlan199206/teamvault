@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from './api';
 import * as vault from './vault.js';
 import { PERM, permLabel } from './vault.js';
-import { Modal, Spinner, errText, useToast } from './ui';
+import { Modal, Spinner, errText, useToast, useConfirm } from './ui';
 import Icon from './Icon';
 import { getLang, t } from './i18n';
 
 export default function ShareDialog({ me, item, onClose, onSaved, onConflict }) {
+  const confirm = useConfirm();
   const toast = useToast();
   const [entries, setEntries] = useState(null);
   const [users, setUsers] = useState([]);
@@ -37,7 +38,7 @@ export default function ShareDialog({ me, item, onClose, onSaved, onConflict }) 
   const selfRemoved = entries && !entries.some((e) => e.principal_type === 'user' && e.principal_id === me.user.id);
 
   const save = async () => {
-    if (selfRemoved && !window.confirm(t('Вы убрали себя из списка — после сохранения запись пропадёт из вашего хранилища. Продолжить?'))) return;
+    if (selfRemoved && !(await confirm(t('Вы убрали себя из списка — после сохранения запись пропадёт из вашего хранилища. Продолжить?'), { danger: true }))) return;
     setBusy(true);
     try {
       onSaved(await vault.shareSecret(item, entries.map(({ principal_type, principal_id, permission }) => ({ principal_type, principal_id, permission }))));
@@ -126,6 +127,7 @@ function PrincipalSearch({ q, setQ, candidates, onPick }) {
 
 /** Grants or revokes access for every item of a folder (and its subfolders) that the user owns. */
 export function FolderShareDialog({ me, folder, items, onClose, onDone }) {
+  const confirm = useConfirm();
   const toast = useToast();
   const [users, setUsers] = useState(null);
   const [groups, setGroups] = useState([]);
@@ -160,7 +162,7 @@ export function FolderShareDialog({ me, folder, items, onClose, onDone }) {
     const ask = mode === 'grant'
       ? t('Выдать доступ {who} для {n} записей папки «{folder}»?', vars)
       : t('Забрать доступ у {who} для {n} записей папки «{folder}»?', vars);
-    if (!window.confirm(ask)) return;
+    if (!(await confirm(ask, { ok: mode === 'grant' ? t('Выдать доступ') : t('Забрать доступ'), danger: mode !== 'grant' }))) return;
     setProgress({ done: 0, total: scope.length });
     try {
       const r = await vault.shareFolder(scope, entries.map(({ principal_type, principal_id, permission }) => ({ principal_type, principal_id, permission })),

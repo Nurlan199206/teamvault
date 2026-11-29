@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 import * as vault from './vault.js';
-import { Field, Modal, PasswordInput, Spinner, downloadJSON, errText, fmtDate, useToast } from './ui';
+import { Field, Modal, PasswordInput, Spinner, downloadJSON, errText, fmtDate, useToast, useConfirm } from './ui';
 import Icon from './Icon';
 import { t } from './i18n';
 
@@ -24,6 +24,7 @@ export default function AdminView({ me, onMeChange }) {
 }
 
 function RecoveryPanel({ me }) {
+  const confirm = useConfirm();
   const toast = useToast();
   const [list, setList] = useState(null);
   const [orgKey, setOrgKey] = useState(null);
@@ -51,7 +52,7 @@ function RecoveryPanel({ me }) {
   };
 
   const approve = async (r) => {
-    if (!window.confirm(t('Подтвердите: вы проверили личность {name} (например, по телефону)?', { name: r.display_name || r.username }))) return;
+    if (!(await confirm(t('Подтвердите: вы проверили личность {name} (например, по телефону)?', { name: r.display_name || r.username }), { ok: t('Подтвердить') }))) return;
     setBusy(r.id);
     try {
       await vault.approveRecovery(r, orgKey);
@@ -116,6 +117,7 @@ function RecoveryPanel({ me }) {
 }
 
 function OrgKeyPanel({ me, onMeChange }) {
+  const confirm = useConfirm();
   const toast = useToast();
   const [p1, setP1] = useState('');
   const [p2, setP2] = useState('');
@@ -124,7 +126,7 @@ function OrgKeyPanel({ me, onMeChange }) {
 
   const create = async (e) => {
     e.preventDefault();
-    if (exists && !window.confirm(t('Заменить ключ организации? Старый файл ключа понадобится для пользователей, которые ещё не входили после замены.'))) return;
+    if (exists && !(await confirm(t('Заменить ключ организации? Старый файл ключа понадобится для пользователей, которые ещё не входили после замены.'), { ok: t('Заменить'), danger: true }))) return;
     setBusy(true);
     try {
       const file = await vault.createRecoveryKey(p1, exists);
@@ -162,6 +164,7 @@ function OrgKeyPanel({ me, onMeChange }) {
 }
 
 function UsersPanel({ me }) {
+  const confirm = useConfirm();
   const toast = useToast();
   const [list, setList] = useState(null);
   const [creating, setCreating] = useState(false);
@@ -218,8 +221,8 @@ function UsersPanel({ me }) {
                           {u.is_admin ? t('Снять админа') : t('Сделать админом')}
                         </button>
                         <button className={`btn ${u.disabled ? '' : 'btn-danger-ghost'}`} disabled={busy === u.id}
-                          onClick={() => {
-                            if (!u.disabled && !window.confirm(t('Отключить {name}? Все его сеансы будут завершены.', { name: u.username }))) return;
+                          onClick={async () => {
+                            if (!u.disabled && !(await confirm(t('Отключить {name}? Все его сеансы будут завершены.', { name: u.username }), { ok: t('Отключить'), danger: true }))) return;
                             update(u, { disabled: !u.disabled }, u.disabled ? t('Учётная запись включена') : t('Учётная запись отключена'));
                           }}>
                           {u.disabled ? t('Включить') : t('Отключить')}
@@ -324,6 +327,7 @@ function ResetPasswordModal({ user, onClose, onDone }) {
 }
 
 function GroupsPanel() {
+  const confirm = useConfirm();
   const toast = useToast();
   const [groups, setGroups] = useState(null);
   const [users, setUsers] = useState([]);
@@ -353,7 +357,7 @@ function GroupsPanel() {
   };
 
   const remove = async (g) => {
-    if (!window.confirm(t('Удалить группу «{name}»? Участники потеряют доступ к записям, которыми делились с группой. Записи, доступные только этой группе, будут удалены.', { name: g.name }))) return;
+    if (!(await confirm(t('Удалить группу «{name}»? Участники потеряют доступ к записям, которыми делились с группой. Записи, доступные только этой группе, будут удалены.', { name: g.name }), { ok: t('Удалить'), danger: true }))) return;
     try {
       await api.deleteGroup(g.id);
       toast(t('Группа удалена'));

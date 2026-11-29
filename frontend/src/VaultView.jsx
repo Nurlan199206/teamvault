@@ -3,7 +3,7 @@ import { api } from './api';
 import * as vault from './vault.js';
 import { PERM, permLabel } from './vault.js';
 import { generatePassword } from './crypto';
-import { Field, Modal, Spinner, copyText, errText, fmtDate, useToast } from './ui';
+import { Field, Modal, Spinner, copyText, errText, fmtDate, useToast, useConfirm } from './ui';
 import ShareDialog, { FolderShareDialog } from './Share';
 import ImportDialog from './Import';
 import ExportDialog from './Export';
@@ -106,6 +106,7 @@ function usePanelWidths(containerRef, detailOpen) {
 }
 
 export default function VaultView({ me }) {
+  const confirm = useConfirm();
   const toast = useToast();
   const [items, setItems] = useState(null);
   const [query, setQuery] = useState('');
@@ -260,7 +261,7 @@ export default function VaultView({ me }) {
   });
 
   const remove = async (item) => {
-    if (!window.confirm(t('Удалить «{name}» для всех, у кого есть доступ?', { name: item.data.name }))) return;
+    if (!(await confirm(t('Удалить «{name}» для всех, у кого есть доступ?', { name: item.data.name }), { ok: t('Удалить'), danger: true }))) return;
     try {
       await api.deleteSecret(item.id);
       setItems((l) => l.filter((x) => x.id !== item.id));
@@ -500,6 +501,7 @@ function NewFolderDialog({ parent, folders, onClose, onCreate }) {
 // ---------- deleting a folder ----------
 
 function DeleteFolderDialog({ folder, items, onClose, onDone }) {
+  const confirm = useConfirm();
   const toast = useToast();
   const [mode, setMode] = useState('move');
   const [progress, setProgress] = useState(null);
@@ -523,7 +525,7 @@ function DeleteFolderDialog({ folder, items, onClose, onDone }) {
   }
 
   const run = async () => {
-    if (mode === 'delete' && !window.confirm(t('Удалить {n} записей папки «{folder}» для всех, у кого есть к ним доступ? Это нельзя отменить.', { n: allowed, folder }))) return;
+    if (mode === 'delete' && !(await confirm(t('Удалить {n} записей папки «{folder}» для всех, у кого есть к ним доступ? Это нельзя отменить.', { n: allowed, folder }), { ok: t('Удалить'), danger: true }))) return;
     setProgress({ done: 0, total: scope.length });
     try {
       const r = await vault.deleteFolder(items, folder, mode, (done, total) => setProgress({ done, total }));
@@ -866,7 +868,7 @@ function SecretValue({ item, field, value, mono }) {
   const sensitive = field === 'password';
   return (
     <div className="value-row">
-      <span className={`value ${mono ? 'mono' : ''}`}>{sensitive && !shown ? '••••••••••••' : value}</span>
+      <span className={`value ${mono ? 'mono' : 'one-line'}`} title={sensitive ? undefined : value}>{sensitive && !shown ? '••••••••••••' : value}</span>
       {sensitive && <button className="icon-btn" title={shown ? t('Скрыть') : t('Показать')} aria-label={shown ? t('Скрыть') : t('Показать')} onClick={() => setShown(!shown)}><Icon name={shown ? 'eyeOff' : 'eye'} /></button>}
       <button className="icon-btn" title={t('Копировать')} aria-label={t('Копировать')} onClick={async () => {
         try {
@@ -916,11 +918,11 @@ function Detail({ item, onEdit, onShare, onDelete }) {
         <dl className="fields">
           {d.username && <><dt>{t('Логин')}</dt><dd><SecretValue item={item} field="username" value={d.username} /></dd></>}
           {d.password && <><dt>{t('Пароль')}</dt><dd><SecretValue item={item} field="password" value={d.password} mono /></dd></>}
-          {d.url && <><dt>URL</dt><dd>{link ? <a href={link} target="_blank" rel="noopener noreferrer">{d.url}</a> : d.url}</dd></>}
-          {d.folder && <><dt>{t('Папка')}</dt><dd>{d.folder}</dd></>}
+          {d.url && <><dt>URL</dt><dd className="one-line" title={d.url}>{link ? <a href={link} target="_blank" rel="noopener noreferrer">{d.url}</a> : d.url}</dd></>}
+          {d.folder && <><dt>{t('Папка')}</dt><dd className="one-line" title={d.folder}>{d.folder}</dd></>}
           {d.notes && <><dt>{t('Заметки')}</dt><dd className="notes">{d.notes}</dd></>}
           <dt>{t('Ваши права')}</dt><dd>{permLabel(item.permission)}</dd>
-          <dt>{t('Изменено')}</dt><dd>{fmtDate(item.updated_at)} · {t('версия {n}', { n: item.version })}</dd>
+          <dt>{t('Изменено')}</dt><dd className="one-line">{fmtDate(item.updated_at)} · {t('версия {n}', { n: item.version })}</dd>
         </dl>
       )}
       {tab === 'access' && (access ? (

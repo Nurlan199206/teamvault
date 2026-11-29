@@ -3,6 +3,55 @@ import Icon from './Icon';
 import { getLocale, t } from './i18n';
 
 const ToastCtx = createContext(() => {});
+const ConfirmCtx = createContext(async () => false);
+
+/**
+ * `const confirm = useConfirm(); if (!(await confirm(text, { ok, danger }))) return;` — the app's own
+ * yes/no dialog in place of the browser's window.confirm.
+ */
+export const useConfirm = () => useContext(ConfirmCtx);
+
+export function ConfirmProvider({ children }) {
+  const [ask, setAsk] = useState(null); // { text, ok, danger, resolve }
+  const confirm = useCallback((text, { ok, danger } = {}) => new Promise((resolve) => {
+    setAsk({ text, ok, danger, resolve });
+  }), []);
+  const answer = (yes) => { ask.resolve(yes); setAsk(null); };
+  return (
+    <ConfirmCtx.Provider value={confirm}>
+      {children}
+      {ask && <ConfirmDialog {...ask} onAnswer={answer} />}
+    </ConfirmCtx.Provider>
+  );
+}
+
+function ConfirmDialog({ text, ok, danger, onAnswer }) {
+  const okRef = useRef(null);
+  useEffect(() => {
+    okRef.current?.focus();
+    // Capture on document: runs before a dialog underneath (whose Esc listener is on window) sees the key.
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      onAnswer(false);
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="modal-backdrop confirm-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onAnswer(false)}>
+      <div className="modal modal-confirm" role="alertdialog" aria-modal="true" aria-label={t('Подтверждение')}>
+        <div className="modal-body">
+          <p className="confirm-text">{text}</p>
+          <div className="modal-foot">
+            <button className="btn" onClick={() => onAnswer(false)}>{t('Отмена')}</button>
+            <button ref={okRef} className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} onClick={() => onAnswer(true)}>{ok || t('Продолжить')}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 export const useToast = () => useContext(ToastCtx);
 
 export function ToastProvider({ children }) {

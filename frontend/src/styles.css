@@ -181,6 +181,8 @@ body.resizing { cursor: col-resize; user-select: none; }
 .fields dt { color: var(--muted); padding-top: 4px; }
 .fields dd { margin: 0; min-width: 0; }
 .notes { white-space: pre-wrap; word-break: break-word; }
+/* Long values stay on one line (… at the end, full text on hover), so the rows below do not move. */
+.fields .one-line { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: normal; }
 .value-row { display: flex; align-items: center; gap: 4px; }
 .value { word-break: break-all; padding-top: 2px; }
 .access-list { list-style: none; padding: 0; margin: 0; }
@@ -203,6 +205,9 @@ body.resizing { cursor: col-resize; user-select: none; }
 .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); }
 .modal-body { padding: 16px 20px 20px; }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.confirm-backdrop { z-index: 2000; } /* above a dialog it was asked from */
+.modal.modal-confirm { width: min(440px, calc(100vw - 32px)); }
+.confirm-text { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
 .preview { background: var(--bg); border-radius: 6px; padding: 10px 12px; margin: 8px 0; max-height: 200px; overflow: auto; }
 progress { width: 100%; margin: 8px 0; }
 

@@ -64,6 +64,10 @@ export default {
   // ---------- common ----------
   'Закрыть': 'Close',
   'Закрыть (Esc)': 'Close (Esc)',
+  'Подтверждение': 'Confirmation',
+  'Продолжить': 'Continue',
+  'Подтвердить': 'Confirm',
+  'Заменить': 'Replace',
   'Отмена': 'Cancel',
   'Сохранить': 'Save',
   'Сохранено': 'Saved',

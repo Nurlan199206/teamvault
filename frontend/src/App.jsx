@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, setUnauthorizedHandler } from './api';
 import * as vault from './vault.js';
-import { Field, Modal, PasswordInput, Spinner, ToastProvider, errText, useToast } from './ui';
+import { ConfirmProvider, Field, Modal, PasswordInput, Spinner, ToastProvider, errText, useToast } from './ui';
 import VaultView from './VaultView';
 import AdminView from './Admin';
 import Icon, { Logo } from './Icon';
@@ -45,7 +45,9 @@ export default function App() {
   useLang(); // the whole page re-renders in the new language
   return (
     <ToastProvider>
-      <Shell />
+      <ConfirmProvider>
+        <Shell />
+      </ConfirmProvider>
     </ToastProvider>
   );
 }
