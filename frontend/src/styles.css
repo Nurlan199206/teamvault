@@ -173,8 +173,10 @@ body.resizing { cursor: col-resize; user-select: none; }
 
 .detail { overflow: auto; background: var(--panel); }
 .detail-inner { padding: 20px 24px; }
-.detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-.detail-actions { display: flex; gap: 6px; }
+/* Title on its own line, buttons always under it: a short name would otherwise pull them up beside it. */
+.detail-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.detail-head h2 { overflow-wrap: anywhere; }
+.detail-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .fields { display: grid; grid-template-columns: 120px 1fr; gap: 12px 16px; margin: 0; }
 .fields dt { color: var(--muted); padding-top: 4px; }
 .fields dd { margin: 0; min-width: 0; }
