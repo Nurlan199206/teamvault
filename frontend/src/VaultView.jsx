@@ -312,7 +312,7 @@ export default function VaultView({ me }) {
             {query && (
               <button type="button" className="icon-btn search-clear" title={t('Очистить поиск')} aria-label={t('Очистить поиск')}
                 onClick={() => { setQuery(''); searchRef.current?.focus(); }}>
-                <Icon name="x" />
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
               </button>
             )}
           </div>
