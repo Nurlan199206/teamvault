@@ -100,6 +100,9 @@ export default {
   // ---------- vault ----------
   'Расшифровка хранилища…': 'Decrypting the vault…',
   'Ширина левого меню': 'Sidebar width',
+  'Закрепить панель': 'Pin panel',
+  'Открепить панель': 'Unpin panel',
+  'Выберите запись в списке': 'Select an item in the list',
   'Ширина панели записи': 'Item panel width',
   'Потяните, чтобы изменить ширину. Двойной щелчок — сбросить.': 'Drag to resize. Double-click to reset.',
   'Новая запись': 'New item',

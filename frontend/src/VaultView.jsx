@@ -20,6 +20,7 @@ const DETAIL_KEY = 'tv.detailWidth';
 const DETAIL_DEFAULT = 480;
 const DETAIL_MIN = 320;
 const SIDE_KEY = 'tv.sidebarWidth';
+const PIN_KEY = 'tv.detailPinned';
 const SIDE_DEFAULT = 240;
 const SIDE_MIN = 180;
 const SIDE_MAX = 520;
@@ -110,6 +111,14 @@ export default function VaultView({ me }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState({ kind: 'all' });
   const [selectedId, setSelectedId] = useState(null);
+  // The detail panel opens when an item is clicked and closes with the selection; pinned, it stays
+  // on screen even with nothing selected (remembered in the browser).
+  const [pinned, setPinned] = useState(() => { try { return localStorage.getItem(PIN_KEY) === '1'; } catch { return false; } });
+  const togglePin = () => {
+    const next = !pinned;
+    setPinned(next);
+    try { localStorage.setItem(PIN_KEY, next ? '1' : '0'); } catch { /* storage disabled */ }
+  };
   const [editing, setEditing] = useState(null); // null | 'new' | item
   const [sharing, setSharing] = useState(null);
   const [importing, setImporting] = useState(false);
@@ -218,11 +227,12 @@ export default function VaultView({ me }) {
 
   const searchRef = useRef(null);
   const selected = items?.find((i) => i.id === selectedId) || null;
-  const { side: sideWidth, detail: detailWidth } = usePanelWidths(vaultRef, !!selected);
+  const showDetail = pinned || !!selected;
+  const { side: sideWidth, detail: detailWidth } = usePanelWidths(vaultRef, showDetail);
 
   // The detail panel closes on Esc and on a click anywhere outside it: the top tabs, the sidebar,
   // free space in the list. Clicking another item switches to it; clicks in dialogs, the right-click
-  // menu, the search box and the panel itself keep it open.
+  // menu, the search box and the panel itself keep it open. A pinned panel stays, empty.
   useEffect(() => {
     if (!selectedId) return undefined;
     const busy = () => document.querySelector('.modal-backdrop, .ctx-menu');
@@ -277,7 +287,7 @@ export default function VaultView({ me }) {
   if (!items) return <div className="center"><Spinner text={t('Расшифровка хранилища…')} /></div>;
 
   return (
-    <div className={`vault ${selected ? '' : 'no-detail'}`} ref={vaultRef} style={{ '--detail-w': `${detailWidth.width}px`, '--side-w': `${sideWidth.width}px` }}>
+    <div className={`vault ${showDetail ? '' : 'no-detail'}`} ref={vaultRef} style={{ '--detail-w': `${detailWidth.width}px`, '--side-w': `${sideWidth.width}px` }}>
       <div className="side-splitter" role="separator" aria-orientation="vertical" aria-label={t('Ширина левого меню')}
         aria-valuenow={sideWidth.width} tabIndex={0} title={t('Потяните, чтобы изменить ширину. Двойной щелчок — сбросить.')}
         onPointerDown={sideWidth.onPointerDown} onKeyDown={sideWidth.onKeyDown} onDoubleClick={sideWidth.reset} />
@@ -345,16 +355,23 @@ export default function VaultView({ me }) {
         </ul>
       </section>
 
-      {selected && <div className="splitter" role="separator" aria-orientation="vertical" aria-label={t('Ширина панели записи')}
+      {showDetail && <div className="splitter" role="separator" aria-orientation="vertical" aria-label={t('Ширина панели записи')}
         aria-valuenow={detailWidth.width} tabIndex={0} title={t('Потяните, чтобы изменить ширину. Двойной щелчок — сбросить.')}
         onPointerDown={detailWidth.onPointerDown} onKeyDown={detailWidth.onKeyDown} onDoubleClick={detailWidth.reset} />}
 
-      {selected && (
+      {showDetail && (
         <section className="detail">
-          <button className="icon-btn detail-close" title={t('Закрыть (Esc)')} aria-label={t('Закрыть')} onClick={() => setSelectedId(null)}><Icon name="x" /></button>
-          {!selected.locked
-            ? <Detail key={selected.id + selected.version} item={selected} onEdit={() => setEditing(selected)} onShare={() => setSharing(selected)} onDelete={() => remove(selected)} />
-            : <div className="empty">{t('Запись станет доступна, когда участник группы выдаст вам ключ группы (это происходит автоматически при его входе).')}</div>}
+          <div className="detail-tools">
+            <button className={`icon-btn detail-pin ${pinned ? 'on' : ''}`} aria-pressed={pinned}
+              title={pinned ? t('Открепить панель') : t('Закрепить панель')} aria-label={pinned ? t('Открепить панель') : t('Закрепить панель')}
+              onClick={togglePin}><Icon name="pin" /></button>
+            {!pinned && <button className="icon-btn detail-close" title={t('Закрыть (Esc)')} aria-label={t('Закрыть')} onClick={() => setSelectedId(null)}><Icon name="x" /></button>}
+          </div>
+          {!selected
+            ? <div className="empty">{t('Выберите запись в списке')}</div>
+            : !selected.locked
+              ? <Detail key={selected.id + selected.version} item={selected} onEdit={() => setEditing(selected)} onShare={() => setSharing(selected)} onDelete={() => remove(selected)} />
+              : <div className="empty">{t('Запись станет доступна, когда участник группы выдаст вам ключ группы (это происходит автоматически при его входе).')}</div>}
         </section>
       )}
 

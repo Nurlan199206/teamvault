@@ -245,8 +245,9 @@ table.audit { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ctx-menu button.danger:not([disabled]) .ctx-icon { color: inherit; }
 .ctx-sep { height: 1px; margin: 4px 2px; background: var(--border); }
 .detail { position: relative; }
-.detail-close { position: absolute; top: 8px; right: 8px; z-index: 1; }
-.detail-inner { padding-right: 48px; }
+.detail-tools { position: absolute; top: 8px; right: 8px; z-index: 1; display: flex; gap: 2px; }
+.detail-inner { padding-right: 80px; }
+.icon-btn.on { color: var(--accent); background: var(--accent-soft); }
 
 /* ---------- icons ---------- */
 .icon { flex: none; vertical-align: -0.2em; }
