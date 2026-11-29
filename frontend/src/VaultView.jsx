@@ -920,9 +920,9 @@ function Detail({ item, onEdit, onShare, onDelete }) {
           {d.password && <><dt>{t('Пароль')}</dt><dd><SecretValue item={item} field="password" value={d.password} mono /></dd></>}
           {d.url && <><dt>URL</dt><dd className="one-line" title={d.url}>{link ? <a href={link} target="_blank" rel="noopener noreferrer">{d.url}</a> : d.url}</dd></>}
           {d.folder && <><dt>{t('Папка')}</dt><dd className="one-line" title={d.folder}>{d.folder}</dd></>}
-          {d.notes && <><dt>{t('Заметки')}</dt><dd className="notes">{d.notes}</dd></>}
           <dt>{t('Ваши права')}</dt><dd>{permLabel(item.permission)}</dd>
           <dt>{t('Изменено')}</dt><dd className="one-line">{fmtDate(item.updated_at)} · {t('версия {n}', { n: item.version })}</dd>
+          {d.notes && <><dt className="notes-label">{t('Заметки')}</dt><dd className="notes">{d.notes}</dd></>}
         </dl>
       )}
       {tab === 'access' && (access ? (
@@ -966,7 +966,10 @@ function Editor({ item, items, folders, defaultFolder, onClose, onSaved, onConfl
         <Field label={t('Логин')}><input value={d.username} onChange={set('username')} autoComplete="off" /></Field>
         <Field label={t('Пароль')}>
           <div className="input-row">
-            <input type={showPw ? 'text' : 'password'} className="mono" value={d.password} onChange={set('password')} autoComplete="new-password" />
+            {/* A text field masked with CSS, not type="password": otherwise the browser offers to save or
+                update "its" password every time the item is saved, even when only the notes changed. */}
+            <input type="text" className={`mono ${showPw ? '' : 'masked'}`} value={d.password} onChange={set('password')}
+              autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-lpignore="true" data-1p-ignore="true" />
             <button type="button" className="icon-btn" onClick={() => setShowPw(!showPw)} title={t('Показать')} aria-label={t('Показать')}><Icon name={showPw ? 'eyeOff' : 'eye'} /></button>
             <button type="button" className="btn" onClick={() => { setD({ ...d, password: generatePassword(20) }); setShowPw(true); }}><Icon name="wand" /> {t('Сгенерировать')}</button>
           </div>
