@@ -17,7 +17,7 @@ password, while the server and the database only ever see ciphertext. One `docke
 - 🗝️ **Access recovery via an organization key** kept offline by the administrator: a password reset does not mean losing your items.
 - 📥 **KeePass import and export:** `.kdbx` (password and key file), KeePass XML, CSV. Everything is parsed and built in the browser.
 - 🌍 **Three interface languages:** Russian, English and Chinese. Switch them in the top bar or on the sign-in screen; the browser language is picked automatically.
-- 🌗 **Light and dark themes**, auto-lock, clipboard clearing, CSRF protection, CSP, sign-in rate limiting.
+- 🌗 **Light and dark themes** with a choice of button color (blue, red, green, violet, orange) and interface tint (standard, slate, warm), remembered in the browser; the standard dark theme is red and black, auto-lock, clipboard clearing, CSRF protection, CSP, sign-in rate limiting.
 - 🪶 **Lightweight stack:** a single Go binary with the frontend embedded, PostgreSQL, and Caddy for HTTPS.
 
 ## Screenshots

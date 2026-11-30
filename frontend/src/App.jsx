@@ -5,7 +5,7 @@ import { ConfirmProvider, Field, Modal, PasswordInput, Spinner, ToastProvider, e
 import VaultView from './VaultView';
 import AdminView from './Admin';
 import Icon, { Logo } from './Icon';
-import { useTheme } from './theme';
+import { ACCENTS, TONES, useColor, useTheme } from './theme';
 import { LANGS, setLang, t, useLang } from './i18n';
 
 const THEME_LABEL = { auto: 'Как в системе', light: 'Светлая тема', dark: 'Тёмная тема' };
@@ -21,6 +21,53 @@ function ThemeSwitch() {
           <Icon name={THEME_ICON[th]} size={15} />
         </button>
       ))}
+    </div>
+  );
+}
+
+function Swatches({ kind, title, choices }) {
+  const [value, setValue] = useColor(kind);
+  return (
+    <>
+      <span className="section-label">{t(title)}</span>
+      <div className="swatches" role="radiogroup" aria-label={t(title)}>
+        {choices.map(({ id, label, swatch: [light, dark] }) => (
+          <button key={id} type="button" role="radio" className="swatch" aria-checked={value === id}
+            title={t(label)} aria-label={t(label)} onClick={() => setValue(id)}
+            style={{ background: `linear-gradient(135deg, ${light} 50%, ${dark} 50%)` }} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function PaletteMenu() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => {
+      if (e.type === 'keydown' ? e.key === 'Escape' : !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [open]);
+  return (
+    <div className="palette" ref={ref}>
+      <button type="button" className="icon-btn" aria-expanded={open} title={t('Цвета')} aria-label={t('Цвета')}
+        onClick={() => setOpen((v) => !v)}>
+        <Icon name="palette" size={16} />
+      </button>
+      {open && (
+        <div className="palette-menu">
+          <Swatches kind="accent" title="Цвет кнопок" choices={ACCENTS} />
+          <Swatches kind="tone" title="Оттенок интерфейса" choices={TONES} />
+        </div>
+      )}
     </div>
   );
 }
@@ -160,6 +207,7 @@ function Shell() {
         <div className="userbox">
           <LangSwitch />
           <ThemeSwitch />
+          <PaletteMenu />
           <span title={me.user.username}>{me.user.display_name || me.user.username}</span>
           <button className="btn btn-ghost" onClick={() => setChangingPw(true)}>{t('Сменить пароль')}</button>
           <button className="btn btn-ghost" onClick={() => { vault.lock(); setPhase('locked'); }}>{t('Заблокировать')}</button>
@@ -175,7 +223,7 @@ function Shell() {
 function AuthCard({ title, children, footer }) {
   return (
     <div className="center">
-      <div className="auth-theme"><LangSwitch /><ThemeSwitch /></div>
+      <div className="auth-theme"><LangSwitch /><ThemeSwitch /><PaletteMenu /></div>
       <div className="auth-card">
         <div className="brand big"><Logo size={34} /> TeamVault</div>
         <h1>{title}</h1>

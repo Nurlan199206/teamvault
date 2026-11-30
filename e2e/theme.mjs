@@ -10,7 +10,7 @@ const browser = await chromium.launch();
 const errors = [];
 const bg = (p) => p.evaluate(() => getComputedStyle(document.body.parentElement).getPropertyValue('--bg').trim());
 const LIGHT = '#e3e6eb';
-const DARK = '#14171d';
+const DARK = '#0f0f0f';
 
 try {
   // The operating system prefers dark.
@@ -54,6 +54,32 @@ try {
   assert(await bg(p) === DARK, 'auto = system dark');
   await ctx.close();
   log('dark and back to "as in the system"');
+
+  const ctx3 = await browser.newContext({ locale: 'ru-RU', viewport: { width: 1200, height: 640 }, colorScheme: 'dark' });
+  const p3 = await ctx3.newPage();
+  p3.setDefaultTimeout(15000);
+  p3.on('pageerror', (e) => errors.push(e.message));
+  await p3.goto(BASE);
+  const accent = () => p3.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
+  const pick = (group, name) => p3.getByRole('radiogroup', { name: group }).getByRole('radio', { name }).click();
+  await p3.getByRole('button', { name: 'Цвета' }).click();
+  await pick('Цвет кнопок', 'Зелёный');
+  await pick('Оттенок интерфейса', 'Тёплый');
+  assert(await accent() === '#2f9e68' && await bg(p3) === '#17140f', 'green and warm in dark');
+  await p3.reload();
+  await p3.getByRole('button', { name: 'Цвета' }).waitFor();
+  assert(await accent() === '#2f9e68' && await bg(p3) === '#17140f', 'colors kept after reload');
+  await p3.getByRole('radio', { name: 'Светлая тема' }).click();
+  assert(await accent() === '#1c7a4d' && await bg(p3) === '#ebe5da', 'green and warm in light');
+  await p3.getByRole('button', { name: 'Цвета' }).click();
+  await pick('Цвет кнопок', 'Стандартный');
+  await pick('Оттенок интерфейса', 'Стандартный');
+  assert(await accent() === '#2a56c4' && await bg(p3) === LIGHT, 'back to standard');
+  if (SHOTS) await p3.screenshot({ path: `${SHOTS}/palette.png` });
+  await p3.keyboard.press('Escape');
+  assert(await p3.locator('.palette-menu').count() === 0, 'Esc closes the menu');
+  await ctx3.close();
+  log('button color and tint: applied in both themes and remembered');
 
   const ctx2 = await browser.newContext({ locale: 'ru-RU', colorScheme: 'light' });
   const p2 = await ctx2.newPage();

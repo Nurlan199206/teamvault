@@ -1,13 +1,13 @@
 :root {
   /* Light theme: soft grays instead of pure white, so it does not glare. */
-  --bg: #e3e6eb;
-  --panel: #eef0f3;
+  --bg: var(--l-bg, #e3e6eb);
+  --panel: var(--l-panel, #eef0f3);
   --text: #1d2330;
   --muted: #5a6273;
-  --border: #d0d5dd;
-  --accent: #2a56c4;
+  --border: var(--l-border, #d0d5dd);
+  --accent: var(--l-ac, #2a56c4);
   --accent-ink: #ffffff;
-  --accent-soft: #d9e1f3;
+  --accent-soft: var(--l-acs, #d9e1f3);
   --danger: #b33030;
   --danger-soft: #f4e1e1;
   --ok: #23845a;
@@ -22,13 +22,13 @@
 
 /* Dark theme: chosen explicitly (data-theme="dark") or by the system when the theme is "auto". */
 :root[data-theme="dark"] {
-  --bg: #14171d;
-  --panel: #1c2028;
-  --text: #e4e7ee;
-  --muted: #8d95a7;
-  --border: #2c323d;
-  --accent: #5b84f0;
-  --accent-soft: #24304a;
+  --bg: var(--d-bg, #0f0f0f);
+  --panel: var(--d-panel, #1a1a1a);
+  --text: #ececec;
+  --muted: #9a9a9a;
+  --border: var(--d-border, #303030);
+  --accent: var(--d-ac, #e0363f);
+  --accent-soft: var(--d-acs, #3d191c);
   --danger: #ef6b6b;
   --danger-soft: #3a2224;
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
@@ -36,19 +36,29 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #14171d;
-    --panel: #1c2028;
-    --text: #e4e7ee;
-    --muted: #8d95a7;
-    --border: #2c323d;
-    --accent: #5b84f0;
-    --accent-soft: #24304a;
+    --bg: var(--d-bg, #0f0f0f);
+    --panel: var(--d-panel, #1a1a1a);
+    --text: #ececec;
+    --muted: #9a9a9a;
+    --border: var(--d-border, #303030);
+    --accent: var(--d-ac, #e0363f);
+    --accent-soft: var(--d-acs, #3d191c);
     --danger: #ef6b6b;
     --danger-soft: #3a2224;
     --shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
     color-scheme: dark;
   }
 }
+
+/* Color choices (see theme.js). They only fill the variables read above, for both themes.
+   Without data-accent / data-tone the standard colors apply: blue in light, red in dark. */
+:root[data-accent="blue"] { --l-ac: #2a56c4; --l-acs: #d9e1f3; --d-ac: #5b84f0; --d-acs: #24304a; }
+:root[data-accent="red"] { --l-ac: #c4232c; --l-acs: #f3dadc; --d-ac: #e0363f; --d-acs: #3d191c; }
+:root[data-accent="green"] { --l-ac: #1c7a4d; --l-acs: #d6ebe0; --d-ac: #2f9e68; --d-acs: #17352a; }
+:root[data-accent="violet"] { --l-ac: #6b3fc0; --l-acs: #e6def5; --d-ac: #8f66e0; --d-acs: #2e2447; }
+:root[data-accent="orange"] { --l-ac: #b45309; --l-acs: #f5e4d2; --d-ac: #d9711c; --d-acs: #3d2813; }
+:root[data-tone="slate"] { --l-bg: #dde3ee; --l-panel: #ebeff6; --l-border: #c8d0de; --d-bg: #14171d; --d-panel: #1c2028; --d-border: #2c323d; }
+:root[data-tone="warm"] { --l-bg: #ebe5da; --l-panel: #f4f0e8; --l-border: #dad2c3; --d-bg: #17140f; --d-panel: #221e18; --d-border: #383127; }
 
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -321,3 +331,15 @@ table.audit { width: 100%; border-collapse: collapse; font-size: 13px; }
 .side-actions .btn { padding-left: 6px; padding-right: 6px; }
 .section-label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 4px; }
 .section-label:first-child { margin-top: 0; }
+
+/* ---------- color picker ---------- */
+.palette { position: relative; display: inline-flex; }
+.palette > .icon-btn { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); width: 32px; height: 30px; }
+.palette-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 1000; width: 232px; padding: 10px 12px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); text-align: left; }
+.palette-menu .section-label { margin-top: 8px; }
+.palette-menu .section-label:first-child { margin-top: 0; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch { width: 26px; height: 26px; padding: 0; border: 1px solid var(--border); border-radius: 50%; cursor: pointer; }
+.swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--text); }
+.swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.userbox .palette { margin-right: 8px; }

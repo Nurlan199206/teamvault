@@ -50,6 +50,17 @@ export default {
   'Перешифровка ключа…': 'Re-encrypting the key…',
 
   // ---------- top bar ----------
+  'Цвета': 'Colors',
+  'Цвет кнопок': 'Button color',
+  'Оттенок интерфейса': 'Interface tint',
+  'Стандартный': 'Standard',
+  'Синий': 'Blue',
+  'Красный': 'Red',
+  'Зелёный': 'Green',
+  'Фиолетовый': 'Violet',
+  'Оранжевый': 'Orange',
+  'Графитовый': 'Slate',
+  'Тёплый': 'Warm',
   'Тема оформления': 'Theme',
   'Как в системе': 'Match system',
   'Светлая тема': 'Light theme',
