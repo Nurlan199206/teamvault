@@ -441,4 +441,9 @@ export default {
   'TeamVault работает только по HTTPS (или на localhost): браузер не даёт доступ к WebCrypto на незащищённых страницах.':
     'TeamVault works only over HTTPS (or on localhost): browsers do not allow WebCrypto on insecure pages.',
   'Очистить поиск': 'Clear search',
+  'Переместить запись «{name}»': 'Move item “{name}”',
+  'Переместить в папку…': 'Move to folder…',
+  'Без папки': 'No folder',
+  'сейчас здесь': 'current',
+  'Если папка «{folder}» общая, запись получит её доступ. Ни у кого доступ не пропадёт.': 'If the folder “{folder}” is shared, the item gets its access. Nobody loses access.',
 };

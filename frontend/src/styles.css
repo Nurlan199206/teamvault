@@ -343,3 +343,12 @@ table.audit { width: 100%; border-collapse: collapse; font-size: 13px; }
 .swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--text); }
 .swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .userbox .palette { margin-right: 8px; }
+
+/* ---------- folder choice when moving an item ---------- */
+.folder-pick { max-height: 320px; overflow: auto; border: 1px solid var(--border); padding: 4px; margin-bottom: 12px; }
+.folder-pick .side-item { flex: none; }
+
+/* ---------- flat buttons with sharp corners ---------- */
+/* !important: beats the per-component radius rules above. Button groups are squared together with their buttons. */
+button, .btn, .seg, .theme-switch, .palette > .icon-btn { border-radius: 0 !important; }
+.theme-switch button[aria-checked="true"] { box-shadow: none; }

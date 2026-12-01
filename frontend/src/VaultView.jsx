@@ -121,6 +121,8 @@ export default function VaultView({ me }) {
     try { localStorage.setItem(PIN_KEY, next ? '1' : '0'); } catch { /* storage disabled */ }
   };
   const [editing, setEditing] = useState(null); // null | 'new' | item
+  const [itemMoving, setItemMoving] = useState(null); // { item, target? } to move to another folder
+  const [dragItem, setDragItem] = useState(null); // item being dragged onto the folder tree
   const [sharing, setSharing] = useState(null);
   const [importing, setImporting] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -308,7 +310,8 @@ export default function VaultView({ me }) {
               <Icon name="folderPlus" size={15} />
             </button>
           </div>
-          <FolderTree key={treeVersion} folders={folders} items={items} empty={emptyFolders} onMove={(from, target) => setFolderMoving({ from, target })} onRename={setFolderRenaming} active={filter.kind === 'folder' ? filter.folder : null}
+          <FolderTree key={treeVersion} folders={folders} items={items} empty={emptyFolders} onMove={(from, target) => setFolderMoving({ from, target })} onRename={setFolderRenaming}
+            dragItem={dragItem} onItemDragEnd={() => setDragItem(null)} onDropItem={(item, target) => setItemMoving({ item, target })} active={filter.kind === 'folder' ? filter.folder : null}
             onSelect={(f) => setFilter({ kind: 'folder', folder: f })}
             onMenu={(e, f) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, folder: f }); }} />
         </nav>
@@ -338,6 +341,13 @@ export default function VaultView({ me }) {
         <ul className="items" onContextMenu={(e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, item: null }); }}>
           {visible.map((i) => (
             <li key={i.id} className={i.id === selectedId ? 'selected' : ''} onClick={() => setSelectedId(i.id)}
+              draggable={!i.locked && i.permission >= PERM.UPDATE}
+              onDragStart={(e) => {
+                e.dataTransfer.setData(ITEM_DRAG_TYPE, i.id);
+                e.dataTransfer.effectAllowed = 'move';
+                setDragItem(i);
+              }}
+              onDragEnd={() => setDragItem(null)}
               onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setSelectedId(i.id); setMenu({ x: e.clientX, y: e.clientY, item: i }); }}>
               {i.locked ? (
                 <div className="item-main"><div className="item-name muted"><Icon name="lock" size={14} /> {t('Нет ключа (ожидает выдачи ключа группы)')}</div></div>
@@ -387,7 +397,7 @@ export default function VaultView({ me }) {
               { sep: true },
               { label: t('Удалить папку…'), icon: 'trash', danger: true, run: () => setFolderDeleting(menu.folder) },
             ]
-            : itemActions(menu.item, { onNew: () => setEditing('new'), onEdit: setEditing, onShare: setSharing, onDelete: remove, toast })} />
+            : itemActions(menu.item, { onNew: () => setEditing('new'), onEdit: setEditing, onMove: (item) => setItemMoving({ item }), onShare: setSharing, onDelete: remove, toast })} />
       )}
       {folderDeleting && (
         <DeleteFolderDialog folder={folderDeleting} items={items} onClose={() => setFolderDeleting(null)}
@@ -428,6 +438,14 @@ export default function VaultView({ me }) {
             setFolderCreating(null);
             toast(t('Папка «{path}» создана. Она появится у других, когда в ней будет запись.', { path }));
           }} />
+      )}
+      {itemMoving && (
+        <MoveItemDialog item={itemMoving.item} initial={itemMoving.target} items={items} folders={folders} onClose={() => setItemMoving(null)}
+          onSaved={(it) => {
+            upsert(it); setItemMoving(null);
+            toast(it.inherited ? t('Сохранено. Доступ выдан как у папки «{folder}»: {n}', { folder: it.data.folder, n: it.inherited }) : t('Сохранено'));
+          }}
+          onConflict={reload} />
       )}
       {folderSharing && (
         <FolderShareDialog me={me} folder={folderSharing} items={items} onClose={() => setFolderSharing(null)} onDone={reload} />
@@ -729,6 +747,63 @@ function MoveFolderDialog({ from, target, items, folders, onClose, onDone }) {
   );
 }
 
+// ---------- moving an item (right-click menu) ----------
+
+function MoveItemDialog({ item, initial, items, folders, onClose, onSaved, onConflict }) {
+  const toast = useToast();
+  const current = item.data.folder || '';
+  const [target, setTarget] = useState(initial ?? current);
+  const [busy, setBusy] = useState(false);
+  const pickRef = useRef(null);
+  // The preselected folder is in view.
+  useEffect(() => { pickRef.current.querySelector('[aria-checked="true"]')?.scrollIntoView({ block: 'nearest' }); }, []);
+  // Every folder with its parents, each right before its subfolders ('' = no folder).
+  const options = useMemo(() => {
+    const all = new Set();
+    for (const f of folders) for (let p = f; p; p = parentOf(p)) all.add(p);
+    const key = (f) => f.split(' / ').join('\u0000');
+    return ['', ...[...all].sort((a, b) => key(a).localeCompare(key(b), getLocale()))];
+  }, [folders]);
+
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      onSaved(await vault.updateSecret(item, { ...item.data, folder: target }, items));
+    } catch (err) {
+      toast(errText(err), 'error');
+      if (err.status === 409) { onConflict(); onClose(); }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal title={t('Переместить запись «{name}»', { name: item.data.name })} onClose={busy ? undefined : onClose}>
+      <form onSubmit={save}>
+        <div className="folder-pick" ref={pickRef} role="radiogroup" aria-label={t('Папка')}>
+          {options.map((f) => (
+            <button key={f} type="button" role="radio" aria-checked={target === f} title={f || undefined}
+              className={`side-item ${target === f ? 'active' : ''}`} disabled={busy}
+              style={{ paddingLeft: 10 + (f ? f.split(' / ').length - 1 : 0) * 18 }} onClick={() => setTarget(f)}>
+              <Icon name="folder" />
+              <span className="side-label">{f ? f.split(' / ').pop() : t('Без папки')}</span>
+              {f === current && <span className="count">{t('сейчас здесь')}</span>}
+            </button>
+          ))}
+        </div>
+        {target && target !== current && item.permission === PERM.OWNER && (
+          <p className="muted small">{t('Если папка «{folder}» общая, запись получит её доступ. Ни у кого доступ не пропадёт.', { folder: target })}</p>
+        )}
+        <div className="modal-foot">
+          <button type="button" className="btn" disabled={busy} onClick={onClose}>{t('Отмена')}</button>
+          <button className="btn btn-primary" disabled={busy || target === current}>{busy ? <Spinner /> : t('Переместить')}</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
 // ---------- folder tree ----------
 
 const EXPANDED_KEY = 'tv.expandedFolders';
@@ -736,8 +811,9 @@ const parentOf = (f) => (f.includes(' / ') ? f.slice(0, f.lastIndexOf(' / ')) : 
 
 /** Folders as a collapsible tree. Which folders are open is remembered in the browser. */
 const DRAG_TYPE = 'application/x-teamvault-folder';
+const ITEM_DRAG_TYPE = 'application/x-teamvault-item';
 
-function FolderTree({ folders, items, empty = [], active, onSelect, onMenu, onMove, onRename }) {
+function FolderTree({ folders, items, empty = [], active, onSelect, onMenu, onMove, onRename, dragItem, onItemDragEnd, onDropItem }) {
   const [drag, setDrag] = useState(null); // folder being dragged
   const [over, setOver] = useState(null); // drop target under the pointer ('' = top level)
   const hoverTimer = useRef(null);
@@ -775,9 +851,13 @@ function FolderTree({ folders, items, empty = [], active, onSelect, onMenu, onMo
     return true;
   });
 
-  // ----- drag and drop: drop a folder onto another folder, or onto the top-level zone -----
-  const canDrop = (target) => drag !== null && target !== drag && !target.startsWith(drag + ' / ') && parentOf(drag) !== target;
+  // ----- drag and drop: drop a folder or an item onto a folder, or onto the top-level zone -----
+  const canDrop = (target) => (dragItem
+    ? (dragItem.data.folder || '') !== target
+    : drag !== null && target !== drag && !target.startsWith(drag + ' / ') && parentOf(drag) !== target);
   const endDrag = () => { clearTimeout(hoverTimer.current); setDrag(null); setOver(null); };
+  // An item drag starts and ends in the list, outside the tree: forget the highlight when it is over.
+  useEffect(() => { if (!dragItem) { clearTimeout(hoverTimer.current); setOver(null); } }, [dragItem]);
   const dropHandlers = (target, branch, isOpen) => ({
     onDragOver: (e) => {
       if (!canDrop(target)) return;
@@ -797,8 +877,9 @@ function FolderTree({ folders, items, empty = [], active, onSelect, onMenu, onMo
       if (!canDrop(target)) return;
       e.preventDefault();
       const from = drag;
+      const item = dragItem;
       endDrag();
-      onMove(from, target);
+      if (item) { onItemDragEnd(); onDropItem(item, target); } else onMove(from, target);
     },
   });
 
@@ -843,9 +924,9 @@ function FolderTree({ folders, items, empty = [], active, onSelect, onMenu, onMo
         );
       })}
       {/* Below the rows, so its appearance does not shift what is being aimed at. */}
-      {drag !== null && parentOf(drag) !== '' && (
+      {(dragItem ? !!dragItem.data.folder : drag !== null && parentOf(drag) !== '') && (
         <div className={`folder-drop-root ${over === '' ? 'over' : ''}`} {...dropHandlers('', false, true)}>
-          <Icon name="folderOpen" size={14} /> {t('На верхний уровень')}
+          <Icon name="folderOpen" size={14} /> {dragItem ? t('Без папки') : t('На верхний уровень')}
         </div>
       )}
     </div>
@@ -1002,7 +1083,7 @@ async function copyField(item, field, toast) {
   }
 }
 
-function itemActions(item, { onNew, onEdit, onShare, onDelete, toast }) {
+function itemActions(item, { onNew, onEdit, onMove, onShare, onDelete, toast }) {
   const add = { label: t('Новая запись'), icon: 'plus', run: onNew };
   if (!item || item.locked) return [add];
   const d = item.data;
@@ -1014,6 +1095,7 @@ function itemActions(item, { onNew, onEdit, onShare, onDelete, toast }) {
     { label: t('Копировать URL'), icon: 'link', run: () => copyField(item, 'url', toast), hidden: !d.url },
     { sep: true },
     { label: t('Изменить'), icon: 'pencil', run: () => onEdit(item), disabled: !canEdit },
+    { label: t('Переместить в папку…'), icon: 'folder', run: () => onMove(item), disabled: !canEdit },
     { label: t('Поделиться'), icon: 'share', run: () => onShare(item), disabled: !isOwner },
     add,
     { sep: true },
