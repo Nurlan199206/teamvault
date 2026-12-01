@@ -53,6 +53,21 @@
 - 防止并发修改（版本号，HTTP 409）、CSRF、登录频率限制、CSP 及其他安全 HTTP 头。
 - 界面支持俄语、英语和中文。首次访问时语言跟随浏览器设置（否则为英语），顶栏和登录页都有 RU / EN / 中 切换按钮，选择会保存在浏览器中。
 
+## Docker 镜像
+
+预构建镜像（`linux/amd64`）已发布到 Docker Hub：[nurlan1992/teamvault](https://hub.docker.com/r/nurlan1992/teamvault)。
+
+```bash
+docker pull nurlan1992/teamvault:sha-2c94eb9
+```
+
+`sha-…` 标签固定指向某一次构建，`latest` 跟随 `main` 分支。无需本地构建，直接用 Docker Compose 运行（请先按“快速开始”创建 `.env`）：
+
+```bash
+docker tag nurlan1992/teamvault:sha-2c94eb9 teamvault:latest
+docker compose up -d --no-build
+```
+
 ## 快速开始
 
 ```bash

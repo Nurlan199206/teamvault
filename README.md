@@ -53,6 +53,21 @@ password, while the server and the database only ever see ciphertext. One `docke
 - Protection against concurrent edits (versions, HTTP 409), CSRF, sign-in rate limiting, CSP and other security headers.
 - The interface is available in Russian, English and Chinese. On the first visit the language follows the browser settings (English otherwise); the RU / EN / 中 switch is in the top bar and on the sign-in screen. The choice is remembered in the browser.
 
+## Docker image
+
+A prebuilt image (`linux/amd64`) is published on Docker Hub: [nurlan1992/teamvault](https://hub.docker.com/r/nurlan1992/teamvault).
+
+```bash
+docker pull nurlan1992/teamvault:sha-2c94eb9
+```
+
+The `sha-…` tag pins one particular build; `latest` follows the `main` branch. To run it with Docker Compose without building locally (after creating `.env` as in “Quick start”):
+
+```bash
+docker tag nurlan1992/teamvault:sha-2c94eb9 teamvault:latest
+docker compose up -d --no-build
+```
+
 ## Quick start
 
 ```bash
