@@ -12,7 +12,7 @@ password, while the server and the database only ever see ciphertext. One `docke
 
 - 🔐 **End-to-end encryption in the browser.** Items are encrypted with WebCrypto before they leave the browser: AES-256-GCM for data, RSA-OAEP-3072 for keys. A leaked database or backup reveals no passwords.
 - 👥 **Sharing with people and groups** with “Read”, “Edit” and “Owner” permissions. The item key is re-issued whenever access changes.
-- 📁 **KeePass-style folders:** a nested tree with drag and drop, renaming, and sharing a whole folder, inherited by new items.
+- 📁 **KeePass-style folders:** a nested tree with drag and drop for folders and items, moving items from the right-click menu, renaming, and sharing a whole folder, inherited by new items.
 - 🔄 **Live sync:** colleagues’ changes show up on their own, no “Refresh” needed.
 - 🗝️ **Access recovery via an organization key** kept offline by the administrator: a password reset does not mean losing your items.
 - 📥 **KeePass import and export:** `.kdbx` (password and key file), KeePass XML, CSV. Everything is parsed and built in the browser.
@@ -41,6 +41,7 @@ password, while the server and the database only ever see ciphertext. One `docke
 - Accounts are created by an administrator; at first sign-in the user must change the temporary password. On the first start `admin` / `admin` is created.
 - Client-side encryption: the server and the database store only ciphertext.
 - Items: username, password, URL, notes, folders. A password generator is built in, and the clipboard is cleared after 30 seconds.
+- Moving an item to a folder or subfolder: right-click it and choose “Move to folder…”, or drag it from the list onto a folder in the tree (a collapsed folder opens when you hover over it; the “No folder” zone takes the item out of its folder). A dropped item is moved only after you confirm. Requires the “Edit” permission; when the owner moves an item into a shared folder, it gets that folder’s access.
 - Sharing with users and groups with three permission levels: “Read”, “Edit”, “Owner”. The item key is re-issued when access changes.
 - Groups are managed by the administrator. A new group member gets access to the group’s items automatically; a removed member loses it.
 - KeePass import: `.kdbx` (with a password and a key file) and KeePass XML. The folder structure is kept; the recycle bin and history are skipped.
